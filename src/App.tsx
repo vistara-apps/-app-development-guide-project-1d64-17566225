@@ -16,11 +16,20 @@ function App() {
 
   return (
     <div className="min-h-screen bg-bg">
+      {/* Skip to content link for keyboard users */}
+      <a href="#main-content" className="skip-to-content">
+        Skip to content
+      </a>
+      
       <div className="max-w-xl mx-auto px-4">
         <Header />
         
         {/* Navigation Tabs */}
-        <div className="flex bg-surface rounded-lg p-1 mb-6 shadow-card">
+        <div 
+          className="flex bg-surface rounded-lg p-1 mb-6 shadow-card"
+          role="tablist"
+          aria-label="Application views"
+        >
           <button
             onClick={() => setActiveView('insights')}
             className={`flex-1 py-2 px-4 rounded-md font-medium transition-colors ${
@@ -28,6 +37,10 @@ function App() {
                 ? 'bg-primary text-white shadow-button'
                 : 'text-muted hover:text-text'
             }`}
+            role="tab"
+            aria-selected={activeView === 'insights'}
+            aria-controls="insights-panel"
+            id="insights-tab"
           >
             Market Insights
           </button>
@@ -38,17 +51,33 @@ function App() {
                 ? 'bg-primary text-white shadow-button'
                 : 'text-muted hover:text-text'
             }`}
+            role="tab"
+            aria-selected={activeView === 'chat'}
+            aria-controls="chat-panel"
+            id="chat-tab"
           >
             AI Chat
           </button>
         </div>
 
         {/* Main Content */}
-        <main className="pb-6">
+        <main id="main-content" className="pb-6">
           {activeView === 'insights' ? (
-            <MarketInsightsFeed onTradeAction={handleTradeAction} />
+            <div 
+              id="insights-panel" 
+              role="tabpanel" 
+              aria-labelledby="insights-tab"
+            >
+              <MarketInsightsFeed onTradeAction={handleTradeAction} />
+            </div>
           ) : (
-            <ChatInterface onTradeAction={handleTradeAction} />
+            <div 
+              id="chat-panel" 
+              role="tabpanel" 
+              aria-labelledby="chat-tab"
+            >
+              <ChatInterface onTradeAction={handleTradeAction} />
+            </div>
           )}
         </main>
 
