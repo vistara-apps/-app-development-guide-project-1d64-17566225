@@ -94,15 +94,23 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ onTradeAction }) => {
       <h2 className="text-xl font-semibold text-text">AI Trading Assistant</h2>
       
       {/* Chat Messages */}
-      <div className="card max-h-96 overflow-y-auto space-y-4">
+      <div 
+        className="card max-h-96 overflow-y-auto space-y-4 p-4"
+        aria-live="polite"
+        aria-label="Chat conversation"
+        role="log"
+      >
         {messages.map((message) => (
           <div
             key={message.id}
             className={`flex space-x-3 ${message.type === 'user' ? 'flex-row-reverse space-x-reverse' : ''}`}
           >
-            <div className={`p-2 rounded-lg ${
-              message.type === 'user' ? 'bg-primary' : 'bg-accent'
-            }`}>
+            <div 
+              className={`p-2 rounded-lg ${
+                message.type === 'user' ? 'bg-primary' : 'bg-accent'
+              }`}
+              aria-hidden="true"
+            >
               {message.type === 'user' ? (
                 <User className="w-4 h-4 text-white" />
               ) : (
@@ -111,45 +119,58 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ onTradeAction }) => {
             </div>
             
             <div className={`flex-1 ${message.type === 'user' ? 'text-right' : ''}`}>
-              <div className={`inline-block p-3 rounded-lg max-w-xs lg:max-w-md ${
-                message.type === 'user'
-                  ? 'bg-primary text-white'
-                  : 'bg-surface border border-border'
-              }`}>
+              <div 
+                className={`inline-block p-3 rounded-lg max-w-xs lg:max-w-md ${
+                  message.type === 'user'
+                    ? 'bg-primary text-white'
+                    : 'bg-surface border border-border'
+                }`}
+                role="article"
+                aria-label={`${message.type === 'user' ? 'Your message' : 'AI response'}`}
+              >
                 <p className="text-sm whitespace-pre-line">{message.content}</p>
                 
                 {message.action && (
                   <button
                     onClick={() => handleActionClick(message.action)}
-                    className="mt-2 bg-accent text-white px-3 py-1 rounded-md text-xs font-medium hover:bg-accent/90 transition-colors flex items-center space-x-1"
+                    className="mt-2 bg-accent hover:bg-accent-dark active:bg-accent-dark text-white px-3 py-1 rounded-md text-xs font-medium transition-colors flex items-center space-x-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
+                    aria-label={`Execute ${message.action.symbol} ${message.action.action} trade`}
                   >
-                    <TrendingUp className="w-3 h-3" />
+                    <TrendingUp className="w-3 h-3" aria-hidden="true" />
                     <span>Execute Trade</span>
                   </button>
                 )}
               </div>
-              <p className="text-xs text-muted mt-1">{formatTime(message.timestamp)}</p>
+              <p className="text-xs text-muted mt-1">
+                <time dateTime={message.timestamp.toISOString()}>
+                  {formatTime(message.timestamp)}
+                </time>
+              </p>
             </div>
           </div>
         ))}
       </div>
       
       {/* Chat Input */}
-      <div className="flex space-x-2">
+      <div className="flex space-x-2" role="form" aria-label="Chat message form">
+        <label htmlFor="chat-input" className="sr-only">Type your message</label>
         <input
+          id="chat-input"
           type="text"
           value={inputValue}
           onChange={(e) => setInputValue(e.target.value)}
           onKeyPress={(e) => e.key === 'Enter' && handleSendMessage()}
           placeholder="Ask me about markets, request analysis, or place trades..."
           className="input-field flex-1"
+          aria-label="Chat message"
         />
         <button
           onClick={handleSendMessage}
           disabled={!inputValue.trim()}
           className="btn-primary px-3 disabled:opacity-50 disabled:cursor-not-allowed"
+          aria-label="Send message"
         >
-          <Send className="w-4 h-4" />
+          <Send className="w-4 h-4" aria-hidden="true" />
         </button>
       </div>
     </div>
